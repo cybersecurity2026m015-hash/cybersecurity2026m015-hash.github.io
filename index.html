@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فاحص كلمة السر</title>
+<meta name="claude:search" content="تطبيق عربي لفحص قوة كلمة السر. المستخدم يكتب كلمة سر ويشوف تقييمها والشروط الناقصة. Password strength checker.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14263d;--muted:#5d6c80;--line:#cdd6e0;--c:#cdd6e0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b2b;--card:#182940;--ink:#e8eef6;--muted:#9fb0c5;--line:#33475f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b2b;--card:#182940;--ink:#e8eef6;--muted:#9fb0c5;--line:#33475f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,Tahoma,sans-serif;font-size:17px}
+main{max-width:420px;margin:auto;padding:32px 20px}
+h1{margin:0 0 4px}p{color:var(--muted);margin:0 0 24px}
+.row{display:flex;gap:8px}
+input,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:13px}
+input{flex:1;min-width:0;direction:ltr}
+.meter{display:flex;gap:6px;margin:18px 0 8px}
+.meter i{flex:1;height:14px;border-radius:4px;background:var(--line)}
+.meter i.on{background:var(--c)}
+#res{font-size:1.4rem;font-weight:700;min-height:1.6em}
+ul{list-style:none;padding:0}
+li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+li::before{content:"○ "}
+li.ok{color:var(--ink);font-weight:700}
+li.ok::before{content:"✓ "}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14263d">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<main>
+<h1>فاحص كلمة السر</h1>
+<p>الفحص يصير بجهازك، وكلمة السر ما تنحفظ ولا تندز.</p>
+<div class="row">
+<input id="pw" type="password" aria-label="كلمة السر" placeholder="Password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button id="eye" type="button">إظهار</button>
+</div>
+<div class="meter" id="meter"><i></i><i></i><i></i><i></i></div>
+<div id="res" aria-live="polite"></div>
+<ul id="list"></ul>
+</main>
+<script>
+const rules=[
+["12 خانة أو أكثر",p=>p.length>=12],
+["حروف كبيرة وصغيرة",p=>/[a-z]/.test(p)&&/[A-Z]/.test(p)],
+["رقم واحد على الأقل",p=>/\d/.test(p)],
+["رمز مثل ! @ # $",p=>/[^A-Za-z0-9\s]/.test(p)]
+];
+const common=/^(password|123456|12345678|123456789|qwerty|111111|iloveyou|admin)[\d!@#$]*$/i;
+const $=id=>document.getElementById(id);
+function check(){
+  const p=$("pw").value, ok=rules.map(r=>r[1](p));
+  let s=ok.filter(Boolean).length;
+  const bad=common.test(p);
+  if(p&&(bad||p.length<8))s=1; else if(p&&!s)s=1;
+  const names=["","ضعيفة","متوسطة","جيدة","قوية"], colors=["","#d64545","#e08a1e","#2f7fd1","#1f9d63"];
+  $("meter").style.setProperty("--c",colors[s]||"");
+  [...$("meter").children].forEach((e,i)=>e.className=p&&i<s?"on":"");
+  $("res").textContent=!p?"":bad?"ضعيفة: كلمة سر شائعة":names[s];
+  $("list").innerHTML=rules.map((r,i)=>`<li class="${ok[i]?"ok":""}">${r[0]}</li>`).join("");
+}
+$("pw").oninput=check;
+$("eye").onclick=()=>{const show=$("pw").type==="password";$("pw").type=show?"text":"password";$("eye").textContent=show?"إخفاء":"إظهار"};
+check();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
